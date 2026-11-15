@@ -1,0 +1,269 @@
+<title>우리 집 장보기</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+  /* Layout: 한 줄 추가 막대 + 종류별 카드 그리드 (넓으면 2열, 좁으면 1열) */
+  :root {
+    --bg: #eaf5ec;
+    --card: #ffffff;
+    --field: #f6fbf7;
+    --accent: #2f8f4e;
+    --accent-strong: #23703c;
+    --accent-soft: #d3ebd9;
+    --fg: #1d2b22;
+    --muted: #6f8276;
+    --line: #e1ece4;
+    --on-accent: #ffffff;
+    --shadow: 0 2px 10px rgba(35, 90, 50, .08);
+    --font: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121a15; --card: #1b261f; --field: #16201a; --accent: #4fb46f; --accent-strong: #6fcb8b;
+      --accent-soft: #2a3d30; --fg: #e4efe7; --muted: #8fa497; --line: #2a3830; --on-accent: #0f1a13;
+      --shadow: 0 2px 10px rgba(0, 0, 0, .3); color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121a15; --card: #1b261f; --field: #16201a; --accent: #4fb46f; --accent-strong: #6fcb8b;
+    --accent-soft: #2a3d30; --fg: #e4efe7; --muted: #8fa497; --line: #2a3830; --on-accent: #0f1a13;
+    --shadow: 0 2px 10px rgba(0, 0, 0, .3); color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--fg); font-family: var(--font);
+    font-size: 17px; line-height: 1.5;
+  }
+  .wrap {
+    max-width: 900px; margin: 0 auto;
+    padding-block: 28px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid; gap: 18px;
+  }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+  h1 { margin: 0; font-size: 28px; font-weight: 700; color: var(--accent-strong); text-wrap: balance; }
+  .status { font-size: 14px; color: var(--muted); }
+
+  .add {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    background: var(--card); padding: 14px; border-radius: 16px; box-shadow: var(--shadow);
+  }
+  .add input, .add select {
+    font: inherit; padding: 10px 12px; border: 1.5px solid var(--line);
+    border-radius: 10px; background: var(--field); color: var(--fg); min-width: 0;
+  }
+  .add input:focus-visible, .add select:focus-visible, .add button:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 1px;
+  }
+  #name { flex: 2 1 160px; }
+  #memo { flex: 1.5 1 130px; }
+  #cat  { flex: 1 1 140px; }
+  .add button {
+    font: inherit; font-weight: 700; padding: 10px 22px; border: none; border-radius: 10px;
+    background: var(--accent); color: var(--on-accent); cursor: pointer; flex: 0 0 auto;
+  }
+  .add button:hover { background: var(--accent-strong); }
+  .add :disabled { opacity: .55; cursor: not-allowed; }
+  .note { font-size: 14px; color: var(--muted); margin: 0; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+  .card { background: var(--card); border-radius: 16px; padding: 16px 18px 10px; box-shadow: var(--shadow); min-width: 0; }
+  .card h2 {
+    margin: 0 0 6px; font-size: 18px; font-weight: 700; display: flex; justify-content: space-between; gap: 8px;
+    padding-bottom: 8px; border-bottom: 2px solid var(--accent-soft);
+  }
+  .count { font-size: 14px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { border-bottom: 1px solid var(--line); }
+  li:last-child { border-bottom: none; }
+  li label { display: flex; align-items: center; gap: 12px; padding: 10px 2px; cursor: pointer; min-width: 0; }
+  li input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--accent); flex: 0 0 auto; cursor: pointer; }
+  li input[type=checkbox]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .text { min-width: 0; overflow-wrap: anywhere; }
+  .name { font-weight: 500; }
+  .memo { color: var(--muted); font-size: 14px; margin-left: 6px; }
+  li.done .name, li.done .memo { text-decoration: line-through; color: var(--muted); }
+  li.done { opacity: .65; }
+  .empty { color: var(--muted); font-size: 15px; padding: 10px 2px; border: none; }
+  @media (prefers-reduced-motion: no-preference) { li { transition: opacity .15s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>🛒 우리 집 장보기</h1>
+    <span class="status" id="status">목록을 불러오는 중…</span>
+  </header>
+
+  <form class="add" id="addForm" autocomplete="off">
+    <input id="name" placeholder="살 물건 (예: 양배추)" aria-label="살 물건" required>
+    <input id="memo" placeholder="수량·메모 (선택)" aria-label="수량·메모">
+    <select id="cat" aria-label="종류"></select>
+    <button type="submit" id="addBtn">추가</button>
+  </form>
+  <p class="note" id="note" hidden></p>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+  const CATS = [
+    { id: "veg",   label: "🥬 채소·과일" },
+    { id: "meat",  label: "🥩 고기·생선" },
+    { id: "dairy", label: "🥛 유제품·달걀" },
+    { id: "etc",   label: "🧻 생활용품·기타" },
+  ];
+  const $ = id => document.getElementById(id);
+  const catSelect = $("cat");
+  CATS.forEach(c => catSelect.add(new Option(c.label, c.id)));
+
+  let items = [];        // [{id, name, cat, memo, done, createdAt}]
+  let loaded = false;
+  let canWrite = true;
+  let col = null;
+  const busy = new Set(); // 문서별로 한 번에 하나씩만 저장
+
+  function setStatus(text) { $("status").textContent = text; }
+  function setNote(text) { $("note").textContent = text; $("note").hidden = !text; }
+
+  function setWritable(on) {
+    canWrite = on;
+    ["name", "memo", "cat", "addBtn"].forEach(id => { $(id).disabled = !on; });
+    if (!on) setNote("이 목록은 볼 수만 있어요. 체크하려면 목록 주인에게 편집 권한을 받아 주세요.");
+    render();
+  }
+
+  function render() {
+    const grid = $("grid");
+    grid.textContent = "";
+    CATS.forEach(c => {
+      const list = items.filter(it => (CATS.some(x => x.id === it.cat) ? it.cat : "etc") === c.id)
+        .sort((a, b) => (a.done - b.done) || ((a.createdAt || 0) - (b.createdAt || 0)));
+      const left = list.filter(it => !it.done).length;
+
+      const card = document.createElement("section");
+      card.className = "card";
+      const h = document.createElement("h2");
+      const title = document.createElement("span");
+      title.textContent = c.label;
+      const count = document.createElement("span");
+      count.className = "count";
+      count.textContent = list.length ? `남은 것 ${left}` : "";
+      h.append(title, count);
+      card.appendChild(h);
+
+      const ul = document.createElement("ul");
+      if (!list.length) {
+        const li = document.createElement("li");
+        li.className = "empty";
+        li.textContent = loaded ? "아직 없어요. 위에서 추가해 보세요." : "불러오는 중…";
+        ul.appendChild(li);
+      }
+      list.forEach(it => {
+        const li = document.createElement("li");
+        if (it.done) li.className = "done";
+        const label = document.createElement("label");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.id = "cb-" + it.id;
+        cb.checked = !!it.done;
+        cb.disabled = !canWrite || !col;
+        cb.addEventListener("change", () => toggle(it, cb.checked, cb));
+        const text = document.createElement("span");
+        text.className = "text";
+        const name = document.createElement("span");
+        name.className = "name";
+        name.textContent = it.name;
+        text.appendChild(name);
+        if (it.memo) {
+          const memo = document.createElement("span");
+          memo.className = "memo";
+          memo.textContent = it.memo;
+          text.appendChild(memo);
+        }
+        label.append(cb, text);
+        li.appendChild(label);
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
+      grid.appendChild(card);
+    });
+  }
+
+  async function toggle(it, done, cb) {
+    if (!col || busy.has(it.id)) { cb.checked = !!it.done; return; }
+    busy.add(it.id);
+    try {
+      await col.doc(it.id).update({ done });
+    } catch (e) {
+      cb.checked = !!it.done;
+      handleWriteError(e);
+    } finally {
+      busy.delete(it.id);
+    }
+  }
+
+  function handleWriteError(e) {
+    const code = e && e.code;
+    if (code === "invalid_argument") setWritable(false);
+    else if (code === "quota_exceeded") setNote("목록이 너무 길어서 더 넣을 수 없어요.");
+    else setNote("저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.");
+  }
+
+  $("addForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!col || !canWrite) return;
+    const name = $("name").value.trim();
+    if (!name) return;
+    const memo = $("memo").value.trim();
+    $("addBtn").disabled = true;
+    try {
+      await col.add({ name, memo, cat: catSelect.value, done: false, createdAt: Date.now() });
+      $("name").value = "";
+      $("memo").value = "";
+      setNote("");
+      $("name").focus();
+    } catch (err) {
+      handleWriteError(err);
+    } finally {
+      $("addBtn").disabled = !canWrite;
+    }
+  });
+
+  render();
+
+  (async () => {
+    const db = await window.claude?.use?.("db");
+    if (!db) {
+      setStatus("");
+      setNote("목록을 불러올 수 없어요. claude.ai에 로그인했는지 확인해 주세요.");
+      setWritable(false);
+      return;
+    }
+    col = db.collection("items");
+
+    const timer = setTimeout(() => setStatus("연결이 느려요. 잠시만 기다려 주세요."), 10000);
+    col.onSnapshot(snap => {
+      items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (!snap.metadata.fromCache) {
+        clearTimeout(timer);
+        loaded = true;
+        setStatus("가족 모두에게 실시간으로 보여요");
+      }
+      render();
+    }, err => {
+      clearTimeout(timer);
+      loaded = true;
+      setStatus("");
+      setNote("목록 연결이 끊겼어요. 페이지를 다시 열어 주세요.");
+      render();
+    });
+
+    const user = await window.claude.use("user");
+    const may = user ? await user.can("data.write") : null;
+    if (may === false) setWritable(false);
+    else render();
+  })();
+</script>
