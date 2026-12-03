@@ -1438,7 +1438,8 @@ footer a{color:var(--ink2)}
       var h = '<article class="ev" style="--oc:' + COLOR[e.owner] + '">';
       h += '<span class="bar"></span><div>';
       h += '<div class="r1"><span class="seller">' + esc(e.seller) + '</span>';
-      if(e.vendor) h += '<span class="vendor">' + esc(e.vendor) + '</span></div>';
+      if(e.vendor) h += '<span class="vendor">' + esc(e.vendor) + '</span>';
+      h += '</div>';
       h += '<div class="prod">' + esc(e.product) + '</div>';
       h += '<div class="meta"><span>' + period(e) + '</span><span>·</span><span>' + esc(e.owner) + '</span></div>';
       h += '</div><div class="dday">' + md(e.start) + '<b>' + (e.end === e.start ? '하루' : (diffDays(e.start,e.end)+1) + '일') + '</b></div></article>';
