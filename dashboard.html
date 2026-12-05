@@ -266,7 +266,7 @@ section{margin-bottom:22px;scroll-margin-top:82px}
 .later .ev{grid-template-columns:4px 1fr auto}
 
 /* changes */
-.chg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chg{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
 .chgcard{padding:16px 17px;display:flex;flex-direction:column;gap:9px;position:relative}
 .chgcard.unread:before{content:"";position:absolute;right:14px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--terra)}
 .chgcard.checked{opacity:.6}
@@ -278,6 +278,7 @@ section{margin-bottom:22px;scroll-margin-top:82px}
 .chglist li:before{content:"";position:absolute;left:2px;top:8px;width:5px;height:5px;border-radius:50%;background:#E2CDA9}
 .chglist b{font-weight:800;color:var(--ink)}
 .chgfoot{display:flex;gap:8px;align-items:center;margin-top:auto;padding-top:4px;flex-wrap:wrap}
+.chgfoot:empty{display:none}
 .btn{
   display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:8px 13px;font-size:.79rem;font-weight:700;
   text-decoration:none;border:1px solid var(--line);background:#fff;cursor:pointer;transition:.16s
